@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="ambient_assisted_living" name="" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.3.0">
+  <bpmn:collaboration id="Collaboration_0d1mqls">
+    <bpmn:participant id="Participant_17s2oaa" name="Your Organization" processRef="Process_1boiacn" />
+    <bpmn:participant id="Participant_119mtor" name="PHYSICAL WORLD" />
+    <bpmn:messageFlow id="Flow_0nqeyx5" name="[SmartCamera]" sourceRef="Participant_119mtor" targetRef="StartEvent_0o80sa2" />
+    <bpmn:messageFlow id="Flow_1u1jn52" name="[RFID Reader]" sourceRef="Participant_119mtor" targetRef="IntermediateThrowEvent_19afsp0" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1boiacn" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_0uzdaco">
+      <bpmn:lane id="Lane_1h1l2o1" name="Notification System">
+        <bpmn:extensionElements>
+          <camunda:field name="iot" stringValue="true" />
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>Task_1v715u0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IntermediateThrowEvent_19afsp0</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1es4sks" name="SmartWatch">
+        <bpmn:extensionElements>
+          <camunda:field name="iot" stringValue="true" />
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>Task_1qag6mt</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0lttppe" name="SmartCamera">
+        <bpmn:extensionElements>
+          <camunda:field name="iot" stringValue="true" />
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>Task_1d3dsf1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_15ntz3z</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ExclusiveGateway_0lvbc8v</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_13h27g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_096ozy1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_0tnuhqv</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1kp4331" name="Data Management">
+        <bpmn:extensionElements>
+          <camunda:field name="iot" stringValue="true" />
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>Task_1q0qjaj</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StartEvent_0o80sa2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ExclusiveGateway_0xb04qn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_0hoi69x</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ExclusiveGateway_0wyri47</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_0kuq12l</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:serviceTask id="Task_1q0qjaj" name="Register Fall">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/18/operation/28" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_0yq33g3</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0fduqpw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="StartEvent_0o80sa2" name="Fall Detected">
+      <bpmn:outgoing>SequenceFlow_0yq33g3</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="ExclusiveGateway_0xb04qn">
+      <bpmn:incoming>SequenceFlow_039vlat</bpmn:incoming>
+      <bpmn:incoming>SequenceFlow_0rpijln</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_1ljj8i1</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="Task_0hoi69x" name="Register Health Parameters">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/18/operation/29" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_1ljj8i1</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_06hh4st</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_0wyri47" name="Anomaly detected?">
+      <bpmn:incoming>SequenceFlow_06hh4st</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_014f3wz</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_05k4p4d</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_0kuq12l" name="Register Solved Incident">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/18/operation/50" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_014f3wz</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0k3vbdj</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1d3dsf1" name="Stop Video Call">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/19/operation/31" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_0k3vbdj</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0u8defp</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1v715u0" name="Notify a Doctor">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/21/operation/34" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_05k4p4d</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0ma0le3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="IntermediateThrowEvent_19afsp0" name="Doctor Identified">
+      <bpmn:incoming>SequenceFlow_0ma0le3</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0kcbqa5</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_1qag6mt" name="Recover Health Parameters">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/20/operation/32" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_03ok62n</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0rpijln</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_15ntz3z" name="Start Video Call">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/19/operation/30" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_12ov42w</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_039vlat</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="ExclusiveGateway_0lvbc8v">
+      <bpmn:incoming>SequenceFlow_0fduqpw</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_12ov42w</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_03ok62n</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="Task_13h27g1" name="Stop Video Call">
+      <bpmn:extensionElements>
+        <camunda:field name="url" stringValue="http://pedvalar.webs.upv.es/microservices/19/operation/31" />
+        <camunda:field name="method" stringValue="GET" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_0kcbqa5</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_00skcgh</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_096ozy1">
+      <bpmn:incoming>SequenceFlow_00skcgh</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_0tnuhqv">
+      <bpmn:incoming>SequenceFlow_0u8defp</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SequenceFlow_0yq33g3" sourceRef="StartEvent_0o80sa2" targetRef="Task_1q0qjaj" />
+    <bpmn:sequenceFlow id="SequenceFlow_0fduqpw" sourceRef="Task_1q0qjaj" targetRef="ExclusiveGateway_0lvbc8v" />
+    <bpmn:sequenceFlow id="SequenceFlow_039vlat" sourceRef="Task_15ntz3z" targetRef="ExclusiveGateway_0xb04qn" />
+    <bpmn:sequenceFlow id="SequenceFlow_0rpijln" sourceRef="Task_1qag6mt" targetRef="ExclusiveGateway_0xb04qn" />
+    <bpmn:sequenceFlow id="SequenceFlow_1ljj8i1" sourceRef="ExclusiveGateway_0xb04qn" targetRef="Task_0hoi69x" />
+    <bpmn:sequenceFlow id="SequenceFlow_06hh4st" sourceRef="Task_0hoi69x" targetRef="ExclusiveGateway_0wyri47" />
+    <bpmn:sequenceFlow id="SequenceFlow_014f3wz" name="no" sourceRef="ExclusiveGateway_0wyri47" targetRef="Task_0kuq12l" />
+    <bpmn:sequenceFlow id="SequenceFlow_05k4p4d" name="yes" sourceRef="ExclusiveGateway_0wyri47" targetRef="Task_1v715u0" />
+    <bpmn:sequenceFlow id="SequenceFlow_0k3vbdj" sourceRef="Task_0kuq12l" targetRef="Task_1d3dsf1" />
+    <bpmn:sequenceFlow id="SequenceFlow_0u8defp" sourceRef="Task_1d3dsf1" targetRef="EndEvent_0tnuhqv" />
+    <bpmn:sequenceFlow id="SequenceFlow_0ma0le3" sourceRef="Task_1v715u0" targetRef="IntermediateThrowEvent_19afsp0" />
+    <bpmn:sequenceFlow id="SequenceFlow_0kcbqa5" sourceRef="IntermediateThrowEvent_19afsp0" targetRef="Task_13h27g1" />
+    <bpmn:sequenceFlow id="SequenceFlow_03ok62n" sourceRef="ExclusiveGateway_0lvbc8v" targetRef="Task_1qag6mt" />
+    <bpmn:sequenceFlow id="SequenceFlow_12ov42w" sourceRef="ExclusiveGateway_0lvbc8v" targetRef="Task_15ntz3z" />
+    <bpmn:sequenceFlow id="SequenceFlow_00skcgh" sourceRef="Task_13h27g1" targetRef="EndEvent_096ozy1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0d1mqls">
+      <bpmndi:BPMNShape id="Participant_17s2oaa_di" bpmnElement="Participant_17s2oaa" isHorizontal="true">
+        <dc:Bounds x="160" y="208" width="1638" height="668" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1h1l2o1_di" bpmnElement="Lane_1h1l2o1" isHorizontal="true" bioc:stroke="#000000">
+        <dc:Bounds x="190" y="708" width="1608" height="168" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1es4sks_di" bpmnElement="Lane_1es4sks" isHorizontal="true" bioc:stroke="#0000FF">
+        <dc:Bounds x="190" y="557" width="1608" height="151" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0lttppe_di" bpmnElement="Lane_0lttppe" isHorizontal="true" bioc:stroke="#0000FF">
+        <dc:Bounds x="190" y="350" width="1608" height="207" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1kp4331_di" bpmnElement="Lane_1kp4331" isHorizontal="true" bioc:stroke="#000000">
+        <dc:Bounds x="190" y="208" width="1608" height="142" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0m8nj75_di" bpmnElement="Task_1q0qjaj">
+        <dc:Bounds x="339" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_05t1dqz_di" bpmnElement="StartEvent_0o80sa2" bioc:stroke="#0000FF">
+        <dc:Bounds x="257" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="243" y="295" width="65" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ParallelGateway_1vnpcah_di" bpmnElement="ExclusiveGateway_0xb04qn">
+        <dc:Bounds x="753" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0r7hmf3_di" bpmnElement="Task_0hoi69x">
+        <dc:Bounds x="906" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExclusiveGateway_0wyri47_di" bpmnElement="ExclusiveGateway_0wyri47" isMarkerVisible="true">
+        <dc:Bounds x="1109" y="245" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1109" y="214" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_1ufzotc_di" bpmnElement="Task_0kuq12l">
+        <dc:Bounds x="1262" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_1p6y198_di" bpmnElement="Task_1d3dsf1">
+        <dc:Bounds x="1433" y="375" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_04w4h8f_di" bpmnElement="Task_1v715u0">
+        <dc:Bounds x="1084" y="741" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatchEvent_1dibdmp_di" bpmnElement="IntermediateThrowEvent_19afsp0" bioc:stroke="#0000FF">
+        <dc:Bounds x="1268" y="763" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1247" y="806" width="81" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0nwojqz_di" bpmnElement="Task_1qag6mt">
+        <dc:Bounds x="550" y="606" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_1ll618k_di" bpmnElement="Task_15ntz3z">
+        <dc:Bounds x="559" y="419" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ParallelGateway_1bodo4c_di" bpmnElement="ExclusiveGateway_0lvbc8v">
+        <dc:Bounds x="443" y="434" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_1tf24dv_di" bpmnElement="Task_13h27g1">
+        <dc:Bounds x="1433" y="466" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_096ozy1_di" bpmnElement="EndEvent_096ozy1">
+        <dc:Bounds x="1662" y="488" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_0tnuhqv_di" bpmnElement="EndEvent_0tnuhqv">
+        <dc:Bounds x="1662" y="397" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0yq33g3_di" bpmnElement="SequenceFlow_0yq33g3">
+        <di:waypoint x="293" y="270" />
+        <di:waypoint x="339" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0fduqpw_di" bpmnElement="SequenceFlow_0fduqpw">
+        <di:waypoint x="389" y="310" />
+        <di:waypoint x="389" y="459" />
+        <di:waypoint x="443" y="459" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_12ov42w_di" bpmnElement="SequenceFlow_12ov42w">
+        <di:waypoint x="493" y="459" />
+        <di:waypoint x="559" y="459" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_03ok62n_di" bpmnElement="SequenceFlow_03ok62n">
+        <di:waypoint x="468" y="484" />
+        <di:waypoint x="468" y="646" />
+        <di:waypoint x="550" y="646" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_039vlat_di" bpmnElement="SequenceFlow_039vlat">
+        <di:waypoint x="609" y="419" />
+        <di:waypoint x="609" y="270" />
+        <di:waypoint x="753" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0rpijln_di" bpmnElement="SequenceFlow_0rpijln">
+        <di:waypoint x="650" y="646" />
+        <di:waypoint x="778" y="646" />
+        <di:waypoint x="778" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_1ljj8i1_di" bpmnElement="SequenceFlow_1ljj8i1">
+        <di:waypoint x="803" y="270" />
+        <di:waypoint x="906" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_06hh4st_di" bpmnElement="SequenceFlow_06hh4st">
+        <di:waypoint x="1006" y="270" />
+        <di:waypoint x="1109" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_014f3wz_di" bpmnElement="SequenceFlow_014f3wz">
+        <di:waypoint x="1159" y="270" />
+        <di:waypoint x="1262" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1204" y="252" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0k3vbdj_di" bpmnElement="SequenceFlow_0k3vbdj">
+        <di:waypoint x="1312" y="310" />
+        <di:waypoint x="1312" y="415" />
+        <di:waypoint x="1433" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0u8defp_di" bpmnElement="SequenceFlow_0u8defp">
+        <di:waypoint x="1533" y="415" />
+        <di:waypoint x="1662" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_05k4p4d_di" bpmnElement="SequenceFlow_05k4p4d">
+        <di:waypoint x="1134" y="295" />
+        <di:waypoint x="1134" y="741" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1139" y="318" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0ma0le3_di" bpmnElement="SequenceFlow_0ma0le3">
+        <di:waypoint x="1184" y="781" />
+        <di:waypoint x="1268" y="781" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0kcbqa5_di" bpmnElement="SequenceFlow_0kcbqa5">
+        <di:waypoint x="1304" y="781" />
+        <di:waypoint x="1369" y="781" />
+        <di:waypoint x="1369" y="506" />
+        <di:waypoint x="1433" y="506" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_00skcgh_di" bpmnElement="SequenceFlow_00skcgh">
+        <di:waypoint x="1533" y="506" />
+        <di:waypoint x="1662" y="506" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_1y45dt6_di" bpmnElement="Participant_119mtor" isHorizontal="true" bioc:stroke="#0000FF">
+        <dc:Bounds x="160" y="80" width="1638" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0nqeyx5_di" bpmnElement="Flow_0nqeyx5" bioc:stroke="#0000FF">
+        <di:waypoint x="275" y="140" />
+        <di:waypoint x="275" y="252" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="163" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1u1jn52_di" bpmnElement="Flow_1u1jn52" bioc:stroke="#0000FF">
+        <di:waypoint x="1286" y="140" />
+        <di:waypoint x="1286" y="763" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1304" y="163" width="71" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
